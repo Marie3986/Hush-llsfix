@@ -1,0 +1,1592 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1">
+    <title>Hushållets Att-Göra-Lista</title>
+    <meta name="description" content="En delad att-göra-lista för hushållet där familjemedlemmar kan lägga till och markera sysslor som klara.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    
+    <style>
+/* CSS Custom Properties - Light Mode */
+:root {
+  /* Colors */
+  --background: hsl(210, 20%, 98%);
+  --foreground: hsl(0, 0%, 15%);
+  --border: hsl(0, 0%, 90%);
+  --card: hsl(0, 0%, 100%);
+  --card-foreground: hsl(0, 0%, 15%);
+  --card-border: hsl(0, 0%, 88%);
+  --primary: hsl(200, 85%, 68%);
+  --primary-foreground: hsl(0, 0%, 100%);
+  --secondary: hsl(210, 30%, 96%);
+  --secondary-foreground: hsl(0, 0%, 20%);
+  --muted: hsl(0, 0%, 89%);
+  --muted-foreground: hsl(0, 0%, 45%);
+  --accent: hsl(200, 95%, 96%);
+  --accent-foreground: hsl(0, 0%, 20%);
+  --destructive: hsl(0, 84%, 60%);
+  --destructive-foreground: hsl(0, 0%, 98%);
+  --input: hsl(0, 0%, 78%);
+  --ring: hsl(200, 85%, 68%);
+
+  /* Typography */
+  --font-sans: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-serif: Georgia, serif;
+  --font-mono: "SF Mono", Monaco, "Cascadia Code", "Roboto Mono", Consolas, "Courier New", monospace;
+
+  /* Spacing */
+  --radius: 0.5rem;
+  --spacing: 0.25rem;
+
+  /* Shadows */
+  --shadow-sm: 0px 1px 2px 0px hsl(0 0% 0% / 0.05), 0px 1px 3px 0px hsl(0 0% 0% / 0.1);
+  --shadow: 0px 1px 3px 0px hsl(0 0% 0% / 0.1), 0px 1px 2px 0px hsl(0 0% 0% / 0.06);
+  --shadow-md: 0px 4px 6px -1px hsl(0 0% 0% / 0.1), 0px 2px 4px -1px hsl(0 0% 0% / 0.06);
+  --shadow-lg: 0px 10px 15px -3px hsl(0 0% 0% / 0.1), 0px 4px 6px -2px hsl(0 0% 0% / 0.05);
+  --shadow-xl: 0px 20px 25px -5px hsl(0 0% 0% / 0.1), 0px 10px 10px -5px hsl(0 0% 0% / 0.04);
+
+  /* Elevations */
+  --elevate-1: rgba(0, 0, 0, 0.03);
+  --elevate-2: rgba(0, 0, 0, 0.08);
+
+  /* Gradients */
+  --gradient-bg: linear-gradient(135deg, hsl(210 20% 98%) 0%, hsl(200 30% 97%) 100%);
+  --gradient-card: linear-gradient(135deg, hsl(0 0% 100%) 0%, hsl(210 20% 99%) 100%);
+  --gradient-primary: linear-gradient(135deg, hsl(200 85% 68%) 0%, hsl(210 85% 72%) 100%);
+}
+
+/* Dark Mode */
+.dark {
+  --background: hsl(220, 15%, 8%);
+  --foreground: hsl(0, 0%, 95%);
+  --border: hsl(220, 13%, 18%);
+  --card: hsl(220, 12%, 12%);
+  --card-foreground: hsl(0, 0%, 95%);
+  --card-border: hsl(220, 13%, 20%);
+  --primary: hsl(200, 85%, 70%);
+  --primary-foreground: hsl(220, 15%, 8%);
+  --secondary: hsl(220, 12%, 18%);
+  --secondary-foreground: hsl(0, 0%, 90%);
+  --muted: hsl(220, 12%, 16%);
+  --muted-foreground: hsl(0, 0%, 70%);
+  --accent: hsl(220, 8%, 20%);
+  --accent-foreground: hsl(0, 0%, 90%);
+  --destructive: hsl(0, 75%, 60%);
+  --destructive-foreground: hsl(0, 0%, 98%);
+  --input: hsl(220, 13%, 30%);
+  --ring: hsl(200, 85%, 70%);
+
+  --elevate-1: rgba(255, 255, 255, 0.04);
+  --elevate-2: rgba(255, 255, 255, 0.09);
+
+  --gradient-bg: linear-gradient(135deg, hsl(220 15% 8%) 0%, hsl(220 13% 10%) 100%);
+  --gradient-card: linear-gradient(135deg, hsl(220 12% 12%) 0%, hsl(220 13% 14%) 100%);
+}
+
+/* Base Styles */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+  font-family: var(--font-sans);
+  background: var(--background);
+  color: var(--foreground);
+  line-height: 1.5;
+  min-height: 100vh;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* Container */
+.container {
+  max-width: 80rem;
+  margin: 0 auto;
+  padding: 0 1.5rem;
+}
+
+/* Header */
+.header {
+  background: var(--gradient-bg);
+  border-bottom: 1px solid var(--border);
+  padding: 1.5rem 0;
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  backdrop-filter: blur(8px);
+}
+
+.header-content {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+}
+
+.header-text {
+  flex: 1;
+}
+
+.app-title {
+  font-size: 1.875rem;
+  font-weight: 600;
+  margin: 0;
+  color: var(--foreground);
+  line-height: 1.2;
+}
+
+.app-subtitle {
+  font-size: 0.875rem;
+  color: var(--muted-foreground);
+  margin: 0.25rem 0 0 0;
+  line-height: 1.4;
+}
+
+/* Theme Toggle */
+.theme-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--card);
+  color: var(--foreground);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.theme-toggle:hover {
+  background: var(--accent);
+  border-color: var(--ring);
+}
+
+.theme-icon {
+  transition: all 0.3s ease;
+  position: absolute;
+}
+
+.dark .sun-icon {
+  opacity: 0;
+  transform: rotate(180deg) scale(0.8);
+}
+
+.dark .moon-icon {
+  opacity: 1;
+  transform: rotate(0deg) scale(1);
+}
+
+body:not(.dark) .sun-icon {
+  opacity: 1;
+  transform: rotate(0deg) scale(1);
+}
+
+body:not(.dark) .moon-icon {
+  opacity: 0;
+  transform: rotate(-180deg) scale(0.8);
+}
+
+/* Main Content */
+.main {
+  padding: 2rem 0;
+  min-height: calc(100vh - 120px);
+}
+
+.content-wrapper {
+  max-width: 48rem;
+  margin: 0 auto;
+}
+
+/* Tab Navigation */
+.tab-navigation {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 2rem;
+  padding: 0.25rem;
+  background: var(--muted);
+  border-radius: calc(var(--radius) + 0.25rem);
+}
+
+.tab-button {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+  border: none;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  flex: 1;
+  justify-content: center;
+}
+
+.tab-button:hover {
+  color: var(--foreground);
+}
+
+.tab-button.active {
+  background: var(--card);
+  color: var(--foreground);
+  box-shadow: var(--shadow-sm);
+}
+
+.tab-icon {
+  flex-shrink: 0;
+}
+
+/* Tab Content */
+.tab-content {
+  display: none;
+}
+
+.tab-content.active {
+  display: block;
+}
+
+/* Add Task/Member Buttons */
+.add-button {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+  padding: 1rem;
+  border: 2px dashed var(--border);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--muted-foreground);
+  font-size: 0.875rem;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  margin-bottom: 1.5rem;
+}
+
+.add-button:hover {
+  border-color: var(--ring);
+  color: var(--foreground);
+  background: var(--accent);
+}
+
+/* Forms */
+.form-container {
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius);
+  padding: 1.5rem;
+  margin-bottom: 1.5rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.form-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 1rem;
+}
+
+.form-title {
+  font-size: 1.125rem;
+  font-weight: 600;
+  margin: 0;
+  color: var(--foreground);
+}
+
+.close-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border: none;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--muted-foreground);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.close-button:hover {
+  background: var(--muted);
+  color: var(--foreground);
+}
+
+.form-group {
+  margin-bottom: 1rem;
+}
+
+.form-label {
+  display: block;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--foreground);
+  margin-bottom: 0.5rem;
+}
+
+.form-input,
+.form-textarea {
+  width: 100%;
+  padding: 0.75rem;
+  border: 1px solid var(--input);
+  border-radius: var(--radius);
+  background: var(--card);
+  color: var(--foreground);
+  font-size: 0.875rem;
+  transition: all 0.2s ease;
+  font-family: inherit;
+}
+
+.form-input:focus,
+.form-textarea:focus {
+  outline: none;
+  border-color: var(--ring);
+  box-shadow: 0 0 0 2px hsl(from var(--ring) h s l / 0.2);
+}
+
+.form-textarea {
+  resize: vertical;
+  min-height: 4rem;
+}
+
+.form-actions {
+  display: flex;
+  gap: 0.75rem;
+  justify-content: flex-end;
+}
+
+/* Buttons */
+.button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid transparent;
+  border-radius: var(--radius);
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  text-decoration: none;
+  font-family: inherit;
+}
+
+.button.primary {
+  background: var(--gradient-primary);
+  color: var(--primary-foreground);
+  border-color: var(--primary);
+}
+
+.button.primary:hover {
+  opacity: 0.9;
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-md);
+}
+
+.button.secondary {
+  background: var(--secondary);
+  color: var(--secondary-foreground);
+  border-color: var(--border);
+}
+
+.button.secondary:hover {
+  background: var(--muted);
+}
+
+.button.destructive {
+  background: var(--destructive);
+  color: var(--destructive-foreground);
+  border-color: var(--destructive);
+}
+
+.button.destructive:hover {
+  opacity: 0.9;
+}
+
+/* Task Filters */
+.task-filters {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 1.5rem;
+  flex-wrap: wrap;
+}
+
+.filter-badge {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: calc(var(--radius) * 2);
+  background: var(--card);
+  color: var(--muted-foreground);
+  font-size: 0.75rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.filter-badge:hover {
+  border-color: var(--ring);
+  color: var(--foreground);
+}
+
+.filter-badge.active {
+  background: var(--primary);
+  color: var(--primary-foreground);
+  border-color: var(--primary);
+}
+
+.filter-count {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 1.25rem;
+  height: 1.25rem;
+  background: var(--muted);
+  color: var(--muted-foreground);
+  border-radius: 50%;
+  font-size: 0.625rem;
+  font-weight: 600;
+}
+
+.filter-badge.active .filter-count {
+  background: var(--primary-foreground);
+  color: var(--primary);
+}
+
+/* Task Cards */
+.task-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.task-card {
+  background: var(--gradient-card);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius);
+  padding: 1rem;
+  transition: all 0.2s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.task-card:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-md);
+  border-color: var(--ring);
+}
+
+.task-card.completed {
+  opacity: 0.7;
+}
+
+.task-card.completed:hover {
+  opacity: 0.9;
+}
+
+.task-content {
+  display: flex;
+  gap: 0.75rem;
+  align-items: flex-start;
+}
+
+.task-checkbox {
+  width: 1.125rem;
+  height: 1.125rem;
+  margin-top: 0.125rem;
+  cursor: pointer;
+  accent-color: var(--primary);
+}
+
+.task-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.task-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.task-title {
+  font-size: 1rem;
+  font-weight: 500;
+  margin: 0;
+  color: var(--foreground);
+  line-height: 1.4;
+  word-wrap: break-word;
+}
+
+.task-title.completed {
+  text-decoration: line-through;
+  color: var(--muted-foreground);
+}
+
+.task-menu {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border: none;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--muted-foreground);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  flex-shrink: 0;
+}
+
+.task-menu:hover {
+  background: var(--destructive);
+  color: var(--destructive-foreground);
+}
+
+.task-description {
+  font-size: 0.875rem;
+  color: var(--muted-foreground);
+  margin: 0 0 0.75rem 0;
+  line-height: 1.4;
+  word-wrap: break-word;
+}
+
+.task-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.task-status {
+  display: flex;
+  align-items: center;
+  gap: 0.375rem;
+  padding: 0.375rem 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: calc(var(--radius) * 2);
+  background: var(--card);
+  color: var(--muted-foreground);
+  font-size: 0.75rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.task-status:hover {
+  border-color: var(--ring);
+  color: var(--foreground);
+}
+
+.task-status.todo {
+  border-color: hsl(210, 40%, 80%);
+  color: hsl(210, 40%, 60%);
+}
+
+.task-status.in-progress {
+  border-color: hsl(45, 90%, 70%);
+  color: hsl(45, 90%, 50%);
+  background: hsl(45, 90%, 95%);
+}
+
+.dark .task-status.in-progress {
+  background: hsl(45, 30%, 15%);
+}
+
+.task-status.completed {
+  border-color: hsl(120, 40%, 70%);
+  color: hsl(120, 40%, 50%);
+  background: hsl(120, 40%, 95%);
+}
+
+.dark .task-status.completed {
+  background: hsl(120, 30%, 15%);
+}
+
+.task-date {
+  font-size: 0.75rem;
+  color: var(--muted-foreground);
+}
+
+/* Member Cards */
+.members-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.member-card {
+  background: var(--gradient-card);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius);
+  padding: 1rem;
+  transition: all 0.2s ease;
+}
+
+.member-card:hover {
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-md);
+  border-color: var(--ring);
+}
+
+.member-content {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+}
+
+.member-info {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex: 1;
+}
+
+.member-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  background: var(--gradient-primary);
+  color: var(--primary-foreground);
+  border-radius: 50%;
+  font-size: 0.875rem;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+.member-details h3 {
+  font-size: 1rem;
+  font-weight: 500;
+  margin: 0 0 0.25rem 0;
+  color: var(--foreground);
+}
+
+.member-details p {
+  font-size: 0.75rem;
+  color: var(--muted-foreground);
+  margin: 0;
+}
+
+.member-actions {
+  flex-shrink: 0;
+}
+
+/* Empty States */
+.empty-state {
+  text-align: center;
+  padding: 3rem 1rem;
+  color: var(--muted-foreground);
+}
+
+.empty-icon {
+  width: 3rem;
+  height: 3rem;
+  margin: 0 auto 1rem;
+  opacity: 0.5;
+}
+
+.empty-state h3 {
+  font-size: 1.125rem;
+  font-weight: 500;
+  margin: 0 0 0.5rem 0;
+  color: var(--foreground);
+}
+
+.empty-state p {
+  font-size: 0.875rem;
+  margin: 0;
+  line-height: 1.4;
+}
+
+.empty-subtitle {
+  font-size: 0.75rem;
+  margin-top: 0.25rem;
+}
+
+/* Toast Notifications */
+.toast {
+  position: fixed;
+  bottom: 1rem;
+  right: 1rem;
+  background: var(--card);
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius);
+  padding: 1rem;
+  box-shadow: var(--shadow-lg);
+  max-width: 20rem;
+  z-index: 100;
+  transform: translateX(100%);
+  transition: transform 0.3s ease;
+}
+
+.toast.show {
+  transform: translateX(0);
+}
+
+.toast.hidden {
+  display: none;
+}
+
+.toast-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.toast-title {
+  font-size: 0.875rem;
+  font-weight: 600;
+  margin: 0;
+  color: var(--foreground);
+}
+
+.toast-close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  border: none;
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--muted-foreground);
+  cursor: pointer;
+  transition: all 0.2s ease;
+  flex-shrink: 0;
+}
+
+.toast-close:hover {
+  background: var(--muted);
+  color: var(--foreground);
+}
+
+.toast-description {
+  font-size: 0.75rem;
+  color: var(--muted-foreground);
+  margin: 0;
+  line-height: 1.4;
+}
+
+/* Utility Classes */
+.hidden {
+  display: none !important;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+  .container {
+    padding: 0 1rem;
+  }
+  
+  .header {
+    padding: 1rem 0;
+  }
+  
+  .app-title {
+    font-size: 1.5rem;
+  }
+  
+  .main {
+    padding: 1.5rem 0;
+  }
+  
+  .task-filters {
+    gap: 0.375rem;
+  }
+  
+  .filter-badge {
+    padding: 0.375rem 0.625rem;
+    font-size: 0.6875rem;
+  }
+  
+  .task-card,
+  .member-card {
+    padding: 0.875rem;
+  }
+  
+  .form-container {
+    padding: 1.25rem;
+  }
+  
+  .toast {
+    right: 0.5rem;
+    left: 0.5rem;
+    max-width: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .header-content {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75rem;
+  }
+  
+  .tab-navigation {
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+  
+  .tab-button {
+    justify-content: flex-start;
+  }
+  
+  .task-footer {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+  
+  .member-content {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75rem;
+  }
+  
+  .form-actions {
+    flex-direction: column;
+  }
+}
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header class="header">
+        <div class="container">
+            <div class="header-content">
+                <div class="header-text">
+                    <h1 class="app-title" data-testid="text-app-title">
+                        Hushållets Att-Göra-Lista
+                    </h1>
+                    <p class="app-subtitle" data-testid="text-app-subtitle" id="subtitle">
+                        Välkommen! Lägg till din första syssla nedan.
+                    </p>
+                </div>
+                <button class="theme-toggle" id="themeToggle" aria-label="Växla tema">
+                    <svg class="theme-icon sun-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <circle cx="12" cy="12" r="5"/>
+                        <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"/>
+                    </svg>
+                    <svg class="theme-icon moon-icon" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main content -->
+    <main class="main">
+        <div class="container">
+            <div class="content-wrapper">
+                <!-- Tab Navigation -->
+                <nav class="tab-navigation" data-testid="filter-badges">
+                    <button class="tab-button active" data-tab="tasks" data-testid="filter-tasks">
+                        <svg class="tab-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M9 11l3 3L22 4"/>
+                            <path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/>
+                        </svg>
+                        <span>Sysslor</span>
+                        <span class="filter-count" id="tasksCount">(0)</span>
+                    </button>
+                    <button class="tab-button" data-tab="members" data-testid="filter-members">
+                        <svg class="tab-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2"/>
+                            <circle cx="9" cy="7" r="4"/>
+                            <path d="M22 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/>
+                        </svg>
+                        <span>Familj</span>
+                        <span class="filter-count" id="membersCount">(0)</span>
+                    </button>
+                </nav>
+
+                <!-- Tasks Tab Content -->
+                <div id="tasksContent" class="tab-content active">
+                    <!-- Add Task Button -->
+                    <button class="add-button" id="addTaskButton" data-testid="button-add-task">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M12 5v14M5 12h14"/>
+                        </svg>
+                        <span>Lägg till ny syssla</span>
+                    </button>
+
+                    <!-- Add Task Form -->
+                    <div class="form-container hidden" id="addTaskForm">
+                        <div class="form-header">
+                            <h2 class="form-title">Lägg till syssla</h2>
+                            <button class="close-button" id="closeTaskForm">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M18 6L6 18M6 6l12 12"/>
+                                </svg>
+                            </button>
+                        </div>
+                        <form id="taskForm">
+                            <div class="form-group">
+                                <label class="form-label" for="taskTitle">Titel *</label>
+                                <input type="text" id="taskTitle" class="form-input" placeholder="T.ex. Handla mat" required>
+                            </div>
+                            <div class="form-group">
+                                <label class="form-label" for="taskDescription">Beskrivning (valfritt)</label>
+                                <textarea id="taskDescription" class="form-textarea" placeholder="Lägg till detaljer om sysslan..."></textarea>
+                            </div>
+                            <div class="form-actions">
+                                <button type="button" class="button secondary" id="cancelTaskButton">Avbryt</button>
+                                <button type="submit" class="button primary">Lägg till syssla</button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Task Filters -->
+                    <div class="task-filters">
+                        <button class="filter-badge active" data-filter="all">
+                            <span>Alla</span>
+                            <span class="filter-count" id="allCount">0</span>
+                        </button>
+                        <button class="filter-badge" data-filter="todo">
+                            <span>Att göra</span>
+                            <span class="filter-count" id="todoCount">0</span>
+                        </button>
+                        <button class="filter-badge" data-filter="in-progress">
+                            <span>Pågående</span>
+                            <span class="filter-count" id="inProgressCount">0</span>
+                        </button>
+                        <button class="filter-badge" data-filter="completed">
+                            <span>Klara</span>
+                            <span class="filter-count" id="completedCount">0</span>
+                        </button>
+                    </div>
+
+                    <!-- Task List -->
+                    <div class="task-list" id="taskList">
+                        <!-- Empty State -->
+                        <div class="empty-state" id="emptyState">
+                            <svg class="empty-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M9 11l3 3L22 4"/>
+                                <path d="M21 12v7a2 2 0 01-2 2H5a2 2 0 01-2-2V5a2 2 0 012-2h11"/>
+                            </svg>
+                            <h3>Inga sysslor än.</h3>
+                            <p>Lägg till din första syssla ovan!</p>
+                            <p class="empty-subtitle"></p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Members Tab Content -->
+                <div id="membersContent" class="tab-content">
+                    <!-- Add Member Button -->
+                    <button class="add-button" id="addMemberButton">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M12 5v14M5 12h14"/>
+                        </svg>
+                        <span>Lägg till familjemedlem</span>
+                    </button>
+
+                    <!-- Add Member Form -->
+                    <div class="form-container hidden" id="addMemberForm">
+                        <div class="form-header">
+                            <h2 class="form-title">Lägg till familjemedlem</h2>
+                            <button class="close-button" id="closeMemberForm">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M18 6L6 18M6 6l12 12"/>
+                                </svg>
+                            </button>
+                        </div>
+                        <form id="memberForm">
+                            <div class="form-group">
+                                <label class="form-label" for="memberName">Namn *</label>
+                                <input type="text" id="memberName" class="form-input" placeholder="T.ex. Anna" required>
+                            </div>
+                            <div class="form-actions">
+                                <button type="button" class="button secondary" id="cancelMemberButton">Avbryt</button>
+                                <button type="submit" class="button primary">Lägg till medlem</button>
+                            </div>
+                        </form>
+                    </div>
+
+                    <!-- Members List -->
+                    <div class="members-list" id="membersList">
+                        <!-- Empty State -->
+                        <div class="empty-state" id="membersEmptyState">
+                            <svg class="empty-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M16 21v-2a4 4 0 00-4-4H6a4 4 0 00-4 4v2"/>
+                                <circle cx="9" cy="7" r="4"/>
+                                <path d="M22 21v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/>
+                            </svg>
+                            <h3>Inga familjemedlemmar än.</h3>
+                            <p>Lägg till din första familjemedlem ovan!</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Toast Notification -->
+    <div class="toast hidden" id="toast">
+        <div class="toast-header">
+            <h4 class="toast-title" id="toastTitle">Titel</h4>
+            <button class="toast-close" id="toastClose">
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M18 6L6 18M6 6l12 12"/>
+                </svg>
+            </button>
+        </div>
+        <p class="toast-description" id="toastDescription">Beskrivning</p>
+    </div>
+
+    <script>
+// Application State
+let tasks = [
+  {
+    id: '1',
+    title: 'Handla mat',
+    description: 'Mjölk, bröd, äpplen, kött till middag',
+    status: 'todo',
+    createdAt: new Date(Date.now() - 24 * 60 * 60 * 1000)
+  },
+  {
+    id: '2',
+    title: 'Dammsuga vardagsrummet',
+    status: 'in-progress',
+    createdAt: new Date(Date.now() - 12 * 60 * 60 * 1000)
+  },
+  {
+    id: '3',
+    title: 'Tvätta kläder',
+    description: 'Vita och färgade separat',
+    status: 'completed',
+    createdAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000)
+  }
+];
+
+let members = [
+  {
+    id: '1',
+    name: 'Anna',
+    joinedAt: new Date(Date.now() - 5 * 24 * 60 * 60 * 1000)
+  },
+  {
+    id: '2',
+    name: 'Pappa',
+    joinedAt: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000)
+  }
+];
+
+let activeTab = 'tasks';
+let activeFilter = 'all';
+
+// Utility Functions
+function generateId() {
+  return crypto.randomUUID ? crypto.randomUUID() : Date.now().toString();
+}
+
+function formatDate(date) {
+  const now = new Date();
+  const diffTime = Math.abs(now - date);
+  const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+  
+  if (diffDays === 1) return 'Igår';
+  if (diffDays === 0) return 'Idag';
+  if (diffDays <= 7) return `${diffDays} dagar sedan`;
+  
+  return date.toLocaleDateString('sv-SE', { 
+    year: 'numeric', 
+    month: 'short', 
+    day: 'numeric' 
+  });
+}
+
+function getInitials(name) {
+  return name.split(' ').map(word => word[0]).join('').toUpperCase().slice(0, 2);
+}
+
+// Toast Notifications
+function showToast(title, description, variant = 'default') {
+  const toast = document.getElementById('toast');
+  const toastTitle = document.getElementById('toastTitle');
+  const toastDescription = document.getElementById('toastDescription');
+  
+  toastTitle.textContent = title;
+  toastDescription.textContent = description;
+  
+  toast.classList.remove('hidden');
+  setTimeout(() => toast.classList.add('show'), 10);
+  
+  // Auto hide after 3 seconds
+  setTimeout(() => hideToast(), 3000);
+}
+
+function hideToast() {
+  const toast = document.getElementById('toast');
+  toast.classList.remove('show');
+  setTimeout(() => toast.classList.add('hidden'), 300);
+}
+
+// Theme Management
+function initTheme() {
+  const savedTheme = localStorage.getItem('theme');
+  const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+  
+  if (savedTheme === 'dark' || (!savedTheme && prefersDark)) {
+    document.body.classList.add('dark');
+  }
+}
+
+function toggleTheme() {
+  document.body.classList.toggle('dark');
+  const isDark = document.body.classList.contains('dark');
+  localStorage.setItem('theme', isDark ? 'dark' : 'light');
+}
+
+// Tab Management
+function switchTab(tabName) {
+  activeTab = tabName;
+  
+  // Update tab buttons
+  document.querySelectorAll('.tab-button').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.tab === tabName);
+  });
+  
+  // Update tab content
+  document.querySelectorAll('.tab-content').forEach(content => {
+    content.classList.toggle('active', content.id === `${tabName}Content`);
+  });
+  
+  updateSubtitle();
+}
+
+// Subtitle Updates
+function updateSubtitle() {
+  const subtitle = document.getElementById('subtitle');
+  
+  if (activeTab === 'tasks') {
+    const completedCount = tasks.filter(t => t.status === 'completed').length;
+    const totalCount = tasks.length;
+    
+    if (totalCount > 0) {
+      subtitle.textContent = `${completedCount} av ${totalCount} sysslor klara`;
+    } else {
+      subtitle.textContent = 'Välkommen! Lägg till din första syssla nedan.';
+    }
+  } else {
+    if (members.length > 0) {
+      subtitle.textContent = `${members.length} familjemedlemmar i hushållet`;
+    } else {
+      subtitle.textContent = 'Lägg till familjemedlemmar för att dela sysslor';
+    }
+  }
+}
+
+// Task Management
+function addTask(title, description) {
+  const newTask = {
+    id: generateId(),
+    title: title.trim(),
+    description: description?.trim() || undefined,
+    status: 'todo',
+    createdAt: new Date()
+  };
+  
+  tasks.unshift(newTask);
+  renderTasks();
+  updateCounts();
+  updateSubtitle();
+  
+  showToast('Syssla tillagd!', `"${title}" har lagts till i listan.`);
+}
+
+function deleteTask(id) {
+  const task = tasks.find(t => t.id === id);
+  tasks = tasks.filter(t => t.id !== id);
+  
+  renderTasks();
+  updateCounts();
+  updateSubtitle();
+  
+  if (task) {
+    showToast('Syssla borttagen', `"${task.title}" har tagits bort från listan.`);
+  }
+}
+
+function updateTaskStatus(id, newStatus) {
+  const task = tasks.find(t => t.id === id);
+  if (task) {
+    task.status = newStatus;
+    renderTasks();
+    updateCounts();
+    updateSubtitle();
+    
+    if (newStatus === 'completed') {
+      showToast('Klart!', `"${task.title}" är nu genomförd.`);
+    }
+  }
+}
+
+function cycleTaskStatus(id) {
+  const task = tasks.find(t => t.id === id);
+  if (!task) return;
+  
+  const statusOrder = ['todo', 'in-progress', 'completed'];
+  const currentIndex = statusOrder.indexOf(task.status);
+  const nextStatus = statusOrder[(currentIndex + 1) % statusOrder.length];
+  
+  updateTaskStatus(id, nextStatus);
+}
+
+function getStatusConfig(status) {
+  const configs = {
+    'todo': { label: 'Att göra', class: 'todo' },
+    'in-progress': { label: 'Pågående', class: 'in-progress' },
+    'completed': { label: 'Klart', class: 'completed' }
+  };
+  return configs[status] || configs.todo;
+}
+
+function createTaskCard(task) {
+  const config = getStatusConfig(task.status);
+  const isCompleted = task.status === 'completed';
+  
+  const card = document.createElement('div');
+  card.className = `task-card ${config.class}`;
+  card.dataset.testid = `card-task-${task.id}`;
+  
+  card.innerHTML = `
+    <div class="task-content">
+      <input type="checkbox" class="task-checkbox" ${isCompleted ? 'checked' : ''} 
+             data-testid="checkbox-task-${task.id}" onchange="handleTaskCheckbox('${task.id}', this.checked)">
+      
+      <div class="task-main">
+        <div class="task-header">
+          <h3 class="task-title ${isCompleted ? 'completed' : ''}" data-testid="text-task-title-${task.id}">
+            ${task.title}
+          </h3>
+          <button class="task-menu" onclick="deleteTask('${task.id}')" data-testid="button-delete-task-${task.id}">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M3 6h18M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6M8 6V4c0-1 1-2 2-2h4c0-1 1-2 2-2v2"/>
+              <path d="M10 11v6M14 11v6"/>
+            </svg>
+          </button>
+        </div>
+        
+        ${task.description ? `<p class="task-description">${task.description}</p>` : ''}
+        
+        <div class="task-footer">
+          <button class="task-status ${config.class}" onclick="cycleTaskStatus('${task.id}')">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              ${task.status === 'completed' ? 
+                '<path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><path d="M22 4L12 14.01l-3-3"/>' :
+                task.status === 'in-progress' ?
+                '<circle cx="12" cy="12" r="6"/><path d="M12 6v6l4 2"/>' :
+                '<circle cx="12" cy="12" r="10"/>'
+              }
+            </svg>
+            ${config.label}
+          </button>
+          <span class="task-date">${formatDate(task.createdAt)}</span>
+        </div>
+      </div>
+    </div>
+  `;
+  
+  return card;
+}
+
+function handleTaskCheckbox(id, checked) {
+  const newStatus = checked ? 'completed' : 'todo';
+  updateTaskStatus(id, newStatus);
+}
+
+function filterTasks() {
+  if (activeFilter === 'all') return tasks;
+  return tasks.filter(task => task.status === activeFilter);
+}
+
+function sortTasks(tasksToSort) {
+  return [...tasksToSort].sort((a, b) => {
+    // Completed tasks last
+    if (a.status === 'completed' && b.status !== 'completed') return 1;
+    if (b.status === 'completed' && a.status !== 'completed') return -1;
+    
+    // In-progress tasks first among non-completed
+    if (a.status === 'in-progress' && b.status === 'todo') return -1;
+    if (b.status === 'in-progress' && a.status === 'todo') return 1;
+    
+    // Sort by creation date (newest first)
+    return b.createdAt.getTime() - a.createdAt.getTime();
+  });
+}
+
+function renderTasks() {
+  const taskList = document.getElementById('taskList');
+  const emptyState = document.getElementById('emptyState');
+  
+  const filteredTasks = filterTasks();
+  const sortedTasks = sortTasks(filteredTasks);
+  
+  // Clear existing tasks (but keep empty state)
+  const existingTasks = taskList.querySelectorAll('.task-card');
+  existingTasks.forEach(task => task.remove());
+  
+  if (sortedTasks.length === 0) {
+    emptyState.style.display = 'block';
+    
+    // Update empty state message based on filter
+    const emptyIcon = emptyState.querySelector('.empty-icon');
+    const emptyText = emptyState.querySelector('p:first-of-type');
+    const emptySubtitle = emptyState.querySelector('.empty-subtitle');
+    
+    if (activeFilter === 'all') {
+      emptyText.textContent = 'Inga sysslor än.';
+      emptySubtitle.textContent = 'Lägg till din första syssla ovan!';
+    } else {
+      const filterLabels = {
+        'todo': 'att göra',
+        'in-progress': 'pågående',
+        'completed': 'klara'
+      };
+      emptyText.textContent = `Inga ${filterLabels[activeFilter]} sysslor.`;
+      emptySubtitle.textContent = '';
+    }
+  } else {
+    emptyState.style.display = 'none';
+    
+    sortedTasks.forEach(task => {
+      const taskCard = createTaskCard(task);
+      taskList.appendChild(taskCard);
+    });
+  }
+}
+
+function updateCounts() {
+  const allCount = tasks.length;
+  const todoCount = tasks.filter(t => t.status === 'todo').length;
+  const inProgressCount = tasks.filter(t => t.status === 'in-progress').length;
+  const completedCount = tasks.filter(t => t.status === 'completed').length;
+  
+  document.getElementById('allCount').textContent = allCount;
+  document.getElementById('todoCount').textContent = todoCount;
+  document.getElementById('inProgressCount').textContent = inProgressCount;
+  document.getElementById('completedCount').textContent = completedCount;
+  document.getElementById('tasksCount').textContent = `(${allCount})`;
+}
+
+function setActiveFilter(filter) {
+  activeFilter = filter;
+  
+  // Update filter buttons
+  document.querySelectorAll('.filter-badge').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.filter === filter);
+  });
+  
+  renderTasks();
+}
+
+// Member Management
+function addMember(name) {
+  const newMember = {
+    id: generateId(),
+    name: name.trim(),
+    joinedAt: new Date()
+  };
+  
+  members.unshift(newMember);
+  renderMembers();
+  updateMemberCount();
+  updateSubtitle();
+  
+  showToast('Familjemedlem tillagd!', `${name} har lagts till i hushållet.`);
+}
+
+function deleteMember(id) {
+  const member = members.find(m => m.id === id);
+  members = members.filter(m => m.id !== id);
+  
+  renderMembers();
+  updateMemberCount();
+  updateSubtitle();
+  
+  if (member) {
+    showToast('Familjemedlem borttagen', `${member.name} har tagits bort från hushållet.`);
+  }
+}
+
+function createMemberCard(member) {
+  const card = document.createElement('div');
+  card.className = 'member-card';
+  
+  card.innerHTML = `
+    <div class="member-content">
+      <div class="member-info">
+        <div class="member-avatar">${getInitials(member.name)}</div>
+        <div class="member-details">
+          <h3>${member.name}</h3>
+          <p>Gick med ${formatDate(member.joinedAt)}</p>
+        </div>
+      </div>
+      <div class="member-actions">
+        <button class="button destructive" onclick="deleteMember('${member.id}')">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M3 6h18M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6M8 6V4c0-1 1-2 2-2h4c0-1 1-2 2-2v2"/>
+            <path d="M10 11v6M14 11v6"/>
+          </svg>
+          Ta bort
+        </button>
+      </div>
+    </div>
+  `;
+  
+  return card;
+}
+
+function renderMembers() {
+  const membersList = document.getElementById('membersList');
+  const emptyState = document.getElementById('membersEmptyState');
+  
+  // Clear existing members (but keep empty state)
+  const existingMembers = membersList.querySelectorAll('.member-card');
+  existingMembers.forEach(member => member.remove());
+  
+  if (members.length === 0) {
+    emptyState.style.display = 'block';
+  } else {
+    emptyState.style.display = 'none';
+    
+    // Sort members by join date (newest first)
+    const sortedMembers = [...members].sort((a, b) => b.joinedAt.getTime() - a.joinedAt.getTime());
+    
+    sortedMembers.forEach(member => {
+      const memberCard = createMemberCard(member);
+      membersList.appendChild(memberCard);
+    });
+  }
+}
+
+function updateMemberCount() {
+  document.getElementById('membersCount').textContent = `(${members.length})`;
+}
+
+// Form Management
+function showAddTaskForm() {
+  document.getElementById('addTaskButton').style.display = 'none';
+  document.getElementById('addTaskForm').classList.remove('hidden');
+  document.getElementById('taskTitle').focus();
+}
+
+function hideAddTaskForm() {
+  document.getElementById('addTaskButton').style.display = 'flex';
+  document.getElementById('addTaskForm').classList.add('hidden');
+  document.getElementById('taskForm').reset();
+}
+
+function showAddMemberForm() {
+  document.getElementById('addMemberButton').style.display = 'none';
+  document.getElementById('addMemberForm').classList.remove('hidden');
+  document.getElementById('memberName').focus();
+}
+
+function hideAddMemberForm() {
+  document.getElementById('addMemberButton').style.display = 'flex';
+  document.getElementById('addMemberForm').classList.add('hidden');
+  document.getElementById('memberForm').reset();
+}
+
+// Event Listeners
+document.addEventListener('DOMContentLoaded', function() {
+  // Initialize theme
+  initTheme();
+  
+  // Theme toggle
+  document.getElementById('themeToggle').addEventListener('click', toggleTheme);
+  
+  // Tab navigation
+  document.querySelectorAll('.tab-button').forEach(btn => {
+    btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+  });
+  
+  // Task filters
+  document.querySelectorAll('.filter-badge').forEach(btn => {
+    btn.addEventListener('click', () => setActiveFilter(btn.dataset.filter));
+  });
+  
+  // Add task form
+  document.getElementById('addTaskButton').addEventListener('click', showAddTaskForm);
+  document.getElementById('closeTaskForm').addEventListener('click', hideAddTaskForm);
+  document.getElementById('cancelTaskButton').addEventListener('click', hideAddTaskForm);
+  
+  document.getElementById('taskForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const title = document.getElementById('taskTitle').value.trim();
+    const description = document.getElementById('taskDescription').value.trim();
+    
+    if (!title) {
+      showToast('Titel krävs', 'Ange en titel för sysslan.', 'destructive');
+      return;
+    }
+    
+    addTask(title, description || undefined);
+    hideAddTaskForm();
+  });
+  
+  // Add member form
+  document.getElementById('addMemberButton').addEventListener('click', showAddMemberForm);
+  document.getElementById('closeMemberForm').addEventListener('click', hideAddMemberForm);
+  document.getElementById('cancelMemberButton').addEventListener('click', hideAddMemberForm);
+  
+  document.getElementById('memberForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const name = document.getElementById('memberName').value.trim();
+    
+    if (!name) {
+      showToast('Namn krävs', 'Ange ett namn för familjemedlemmen.', 'destructive');
+      return;
+    }
+    
+    addMember(name);
+    hideAddMemberForm();
+  });
+  
+  // Toast close
+  document.getElementById('toastClose').addEventListener('click', hideToast);
+  
+  // Close forms with Escape key
+  document.addEventListener('keydown', function(e) {
+    if (e.key === 'Escape') {
+      if (!document.getElementById('addTaskForm').classList.contains('hidden')) {
+        hideAddTaskForm();
+      }
+      if (!document.getElementById('addMemberForm').classList.contains('hidden')) {
+        hideAddMemberForm();
+      }
+      if (!document.getElementById('toast').classList.contains('hidden')) {
+        hideToast();
+      }
+    }
+  });
+  
+  // Initial render
+  renderTasks();
+  renderMembers();
+  updateCounts();
+  updateMemberCount();
+  updateSubtitle();
+});
+    </script>
+</body>
+</html>
